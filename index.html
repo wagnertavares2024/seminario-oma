@@ -416,6 +416,13 @@ button.b.on{background:var(--rose);border-color:var(--rose);color:#fff}
 
 #sL .lmb{position:absolute;left:500px;top:14px;display:flex;gap:8px;align-items:center;z-index:2}#sL .lmb span{font:700 15px ui-monospace,Menlo,monospace;color:#BFE0F5;margin-right:4px}#sL .lmb .b{width:44px;padding:0;height:44px;font-size:19px}
 
+/* ---- capa BIM ---- */
+#s1 .photo{background:#04070b!important;animation:none!important;filter:none!important}
+#s1 canvas#bim1{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#s1 .shade{background:linear-gradient(100deg,rgba(4,7,11,.94) 0%,rgba(4,7,11,.78) 34%,rgba(4,7,11,.12) 70%,rgba(4,7,11,.3) 100%),linear-gradient(0deg,rgba(4,7,11,.85) 0%,rgba(4,7,11,0) 30%)!important}
+#s1 .readout{background:rgba(6,10,15,.78)}
+#s1 canvas#cv1{display:none}
+
 /* ---------- CHROME ---------- */
 #prog{position:fixed;left:0;top:0;height:4px;background:var(--rose);width:0;z-index:20;transition:width .4s}
 #notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:rgba(7,26,43,.96);color:#e8f0f8;font:400 18px/1.55 var(--sans);padding:18px 40px 22px;z-index:30;transform:translateY(100%);transition:transform .35s;border-top:3px solid var(--rose)}
@@ -453,7 +460,7 @@ button.b.on{background:var(--rose);border-color:var(--rose);color:#fff}
 
 <!-- 1 CAPA -->
 <section class="slide active" id="s1" data-title="Capa">
-  <div class="photo"></div><div class="shade"></div>
+  <div class="photo"></div><canvas id="bim1"></canvas><div class="shade"></div>
   <canvas id="cv1" width="1920" height="430"></canvas>
   <div class="logochip reveal"><img data-lg="1" alt="PPGEC UFES"></div>
   <div class="topright reveal" style="--d:.2s">PCIV7137 · 2º/2026</div>
@@ -471,7 +478,7 @@ button.b.on{background:var(--rose);border-color:var(--rose);color:#fff}
     <div class="row"><i>f₃</i><span>16,223 Hz</span><div class="bar"><b data-k="2"></b></div></div>
     <div class="foot">Simulação didática própria (ζ = 1,5 %). A ponte vibra com a soma dos modos; os sensores só medem a resposta.</div>
   </div>
-  <div class="credit">Imagem de fundo ilustrativa, gerada por IA; não é dado nem evidência.</div>
+  <div class="credit">Nuvem de pontos esquemática gerada por código; não é levantamento de uma ponte real nem dado.</div>
 </section>
 
 <!-- 2 SUMARIO -->
@@ -565,12 +572,13 @@ button.b.on{background:var(--rose);border-color:var(--rose);color:#fff}
 <div class="btns" style="margin:6px 0 14px"><button class="b on" data-rt="conc">Concreto</button><button class="b" data-rt="aco">Aço (ferrovia)</button></div>
 <div class="btns" style="margin:6px 0 14px"><button class="b on" data-rm="1">Modo 1</button><button class="b" data-rm="2">Modo 2</button><button class="b" data-rm="3">Modo 3</button></div>
 <div class="btns" style="margin:0 0 14px"><button class="b" data-rv="lat">Lateral</button><button class="b on" data-rv="per">Perspectiva</button><button class="b" data-rv="fro">Frontal</button></div>
-<div class="btns" style="margin:0 0 16px"><button class="b" id="r_spin">Girar sozinha</button><button class="b" id="r_frz">Congelar</button></div>
+<div class="btns" style="margin:0 0 14px"><button class="b" id="r_spin">Girar sozinha</button><button class="b" id="r_frz">Congelar</button></div>
+<div class="btns" style="margin:0 0 16px"><button class="b" id="r_bim" style="flex:1">Vista BIM (nuvem de pontos)</button></div>
 <div class="sl2"><label>Posição do sensor no vão <b id="r_xp">50 %</b></label><input id="r_sl" type="range" min="0" max="100" step="1" value="50"></div>
 <div class="read" style="grid-template-columns:1fr 1fr;margin:8px 0 10px"><div><small>NÓS DO MODO</small><b id="r_nn"></b></div><div><small>O SENSOR ENXERGA</small><b id="r_amp"></b></div></div>
 <p class="sm2" id="r_msg" style="font-size:21px;margin:0"></p>
 </div>
-<div class="src">Fonte: Chopra (2020, Cap. 10, modos naturais de vibração). Ilustração didática, com formas modais de viga biapoiada sen(nπx/L) e frequências proporcionais a n², sem representar uma ponte específica. A partir do modo 2, o movimento transversal e a torção acoplados à flexão vertical são recurso didático do autor. Arraste para girar.</div>
+<div class="src">Fonte: Chopra (2020, Cap. 10, modos naturais de vibração). Ilustração didática, com formas modais de viga biapoiada sen(nπx/L) e frequências proporcionais a n², sem representar uma ponte específica. A partir do modo 2, o movimento transversal e a torção acoplados à flexão vertical são recurso didático do autor. Arraste para girar. Vista BIM: nuvem de pontos gerada por código a partir do mesmo modelo didático; a cor vermelha é proporcional ao deslocamento modal instantâneo, e os nós e ventres seguem a forma sen(nπx/L).</div>
 </section>
 <section class="slide lt" id="sC" data-title="Ressonância: o pico da resposta revela a frequência natural e o amortecimento">
 <div class="grid"></div>
@@ -868,12 +876,12 @@ function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.tr
 addEventListener('resize',fit);fit();
 const slides=[...document.querySelectorAll('.slide')];let idx=0;
 const NOTES=[
-"<b>Slide 1 · 0,5 min.</b> Fale o título e vá direto ao ponto: como medir a ponte em serviço. A ponte ao fundo é ilustração. As três barras à direita são a simulação que vou usar ao longo da apresentação. <b>Transição:</b> mostro o roteiro.",
+"<b>Slide 1 · 0,5 min.</b> Fale o título e vá direto ao ponto: como medir a ponte em serviço. A ponte ao fundo é uma nuvem de pontos esquemática gerada por código, com três acelerômetros ilustrativos (a1, a2, a3); ela vibra com a soma dos três modos e uma linha vermelha a varre, como um escaneamento. As três barras à direita são a simulação que vou usar ao longo da apresentação. <b>Transição:</b> mostro o roteiro.",
 "<b>Slide 2 · roteiro.</b> Sete blocos e 38 minutos. A aula parte da física que a turma já conhece, passa pelos métodos e pela aplicação e termina nas limitações e nas tendências. A discussão de 15 minutos vem depois. <b>Transição:</b> começo pela física que a turma já conhece.",
 "<b>Slide 3 · 2 min.</b> Deixe a animação rodar um ciclo. Aponte as três fases do sinal: ambiente, passagem e vibração livre. Pergunte à turma: se eu não conheço a força, como identifico o sistema? Essa é a pergunta da OMA. A fase de vibração livre aparece de novo na SSI. <b>Transição:</b> para responder, preciso do básico: massa, mola e amortecedor.",
 "<b>Slide 4 · 1 min.</b> Defina o objeto da aula com este fluxo. À esquerda, as forças que ninguém mede: vento, tráfego, microtremores. Os sensores medem só as respostas. A OMA transforma essas respostas em propriedades modais: frequências, amortecimentos e formas. A faixa escura repete o enunciado do professor. O resto da aula percorre os cinco pontos do sumário. <b>Transição:</b> primeiro, as hipóteses que sustentam esse processo.",
 "<b>Slide 5 · demo, 2 min.</b> Solte a massa e mude c: a frequência não muda, só a rapidez com que a vibração morre. Depois mude k e m: a frequência muda. Mensagem: na estrutura real, o que o ensaio mede é exatamente isso. Abra o botão de detalhe só se perguntarem como se mede ζ. <b>Transição:</b> e se a ponte estiver em serviço e eu não souber a força?",
-"<b>Slide · 2 min.</b> Escolha a ponte de concreto ou a de aço, gire com o mouse ou pelos botões e mude o modo. Cada modo é uma forma de deformar com uma frequência própria; o modo 2 tem um nó no meio do vão. Leve o sensor ao meio e escolha o modo 2: a leitura cai a zero. É a observabilidade na prática: sensor em nó não enxerga o modo, e por isso se usam vários sensores e referências fora dos nós. As frequências relativas 1, 4 e 9 valem para a viga biapoiada didática; numa ponte real, dependem da estrutura. Do modo 2 em diante, mostre a vista frontal: além de subir e descer, o vão balança de lado e gira, porque os modos reais acoplam flexão vertical, flexão lateral e torção (recurso didático). <b>Transição:</b> e como a resposta em frequência revela esses modos?",
+"<b>Slide · 2 min.</b> Escolha a ponte de concreto ou a de aço, gire com o mouse ou pelos botões e mude o modo. Cada modo é uma forma de deformar com uma frequência própria; o modo 2 tem um nó no meio do vão. Leve o sensor ao meio e escolha o modo 2: a leitura cai a zero. É a observabilidade na prática: sensor em nó não enxerga o modo, e por isso se usam vários sensores e referências fora dos nós. As frequências relativas 1, 4 e 9 valem para a viga biapoiada didática; numa ponte real, dependem da estrutura. Do modo 2 em diante, mostre a vista frontal: além de subir e descer, o vão balança de lado e gira, porque os modos reais acoplam flexão vertical, flexão lateral e torção (recurso didático). Ative a Vista BIM: a nuvem de pontos mostra em vermelho onde o deslocamento do modo é maior, e marca os nós (amplitude nula) em branco. <b>Transição:</b> e como a resposta em frequência revela esses modos?",
 "<b>Slide 7 · 2 min.</b> Arraste ζ e mostre o pico subindo e afinando. Ative a meia potência: a largura da banda calculada bate com 2ζ, que é o resultado de Chopra, Seção 3.2.6. Mensagem: o formato do pico traz f e ζ. Na EMA, eu forço e meço a razão; na OMA, vou ler esse mesmo pico, mas a partir da resposta. <b>Transição:</b> e se a força for um ruído que eu não conheço?",
 "<b>Slide 8 · 2 min.</b> À esquerda, a força desconhecida: ruído com densidade espectral plana. No centro, a estrutura. À direita, o espectro da resposta, que vem da simulação própria do artigo, com picos nas três frequências do sistema. Agora ligue o equipamento rotativo e arraste a frequência: aparece um pico que não é modo. Essa é a forma de deflexão operacional (Mohanty e Rixen, 2004). A harmônica fica parada enquanto a rotação é constante; ao variar a rotação (botão), ela anda no espectro, e os picos modais não saem do lugar. Esse é o teste para separar uma harmônica (força periódica, não é ruído nem ressonância) de um modo. Por isso a hipótese branca é uma aproximação. <b>Transição:</b> essa hipótese é uma de quatro.",
 "<b>Slide 9 · 2 min.</b> Percorra as quatro hipóteses e abra o botão de cada uma. A primeira a turma já viu. A terceira é a que mais pesa em ferrovia de carga pesada, e vamos reencontrá-la no estudo de caso. A quarta gera uma exigência de planejamento: sensores fora dos nós e registros longos. <b>Transição:</b> agora posso comparar EMA e OMA.",
@@ -1314,7 +1322,7 @@ function draw(){x.clearRect(0,0,W,H);x.strokeStyle=NV;x.lineWidth=3;x.beginPath(
 REG.sU={tick(){draw()}};selp=10;{const t=TL[10];$('u_y').textContent=t[0];$('u_a').textContent=t[1];$('u_t').textContent=t[2];$('u_w').textContent=WHY;}}
 
 /* ===== sR: ponte 3D que gira ===== */
-{const cv=$('r_cv'),x=mk('r_cv');let trS=0,type='conc',mode=1,yaw=-0.9,pit=0.42,ty=yaw,tp=pit,spin=false,frz=false,drag=null,moved=false,ph=0,last=null;
+{const cv=$('r_cv'),x=mk('r_cv');let bim=new URLSearchParams(location.search).has('bim'),trS=0,type='conc',mode=1,yaw=-0.9,pit=0.42,ty=yaw,tp=pit,spin=false,frz=false,drag=null,moved=false,ph=0,last=null;
 const N=8,Lx=20,Wd=3.2,Ht=2.6,dx=Lx/N,nodes=[],mem=[];
 for(let i=0;i<=N;i++){nodes.push({p:[i*dx-Lx/2,-Wd/2,0],xr:i*dx/Lx});nodes.push({p:[i*dx-Lx/2,Wd/2,0],xr:i*dx/Lx});}
 for(let i=0;i<N;i++){nodes.push({p:[(i+.5)*dx-Lx/2,-Wd/2,Ht],xr:(i+.5)*dx/Lx});nodes.push({p:[(i+.5)*dx-Lx/2,Wd/2,Ht],xr:(i+.5)*dx/Lx});}
@@ -1323,11 +1331,32 @@ for(let s=0;s<2;s++){for(let i=0;i<N;i++){mem.push([B(i,s),B(i+1,s),0]);mem.push
 for(let i=0;i<=N;i++)mem.push([B(i,0),B(i,1),3]);
 function proj(p,A){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);const X=p[0]*cy-p[1]*sy,Y=p[0]*sy+p[1]*cy,Z=p[2];const up=Z*cp+Y*sp,dp=Y*cp-Z*sp,k=1/(1+dp/60);return[x.W/2+X*k*A,x.H*.62-up*k*A,dp];}
 function pos(n,amp){return[n.p[0],n.p[1],n.p[2]+amp*Math.sin(mode*Math.PI*n.xr)];}
+
+const BIMC=[0,1,2,3,4,5,6,7].map(k=>{const t=k/7;return'rgb('+Math.round(226+29*t)+','+Math.round(234-190*t)+','+Math.round(242-182*t)+')'});
+function bimPts(prim,amp,XL,XR){const am=Math.min(1,Math.abs(amp)/(type==='conc'?.8:1.1));
+ const hash=(a,b)=>{const q=Math.sin(a*12.9898+b*78.233)*43758.5453;return q-Math.floor(q)};
+ const heatAt=wx=>(wx<=XL||wx>=XR)?0:Math.pow(Math.abs(Math.sin(mode*Math.PI*(wx-XL)/(XR-XL))),1.6)*am;
+ const info=[];let dem=0;
+ prim.forEach((o,id)=>{if(o.z>=1e8||o.k==='c')return;let w;
+  if(o.k==='p'){const p=o.w,a=[p[1][0]-p[0][0],p[1][1]-p[0][1],p[1][2]-p[0][2]],b=[p[3][0]-p[0][0],p[3][1]-p[0][1],p[3][2]-p[0][2]];w=Math.hypot(a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])*60;o.a=a;o.b=b;}
+  else{w=Math.hypot(o.wb[0]-o.wa[0],o.wb[1]-o.wa[1],o.wb[2]-o.wa[2])*40;}
+  info.push([o,id,w]);dem+=w;});
+ const sc=Math.min(1,26000/Math.max(1,dem));
+ const Bk=[[],[],[],[],[],[],[],[]];const put=(px,py,h)=>Bk[Math.min(7,Math.floor(h*8))].push(px,py);
+ info.forEach(([o,id,w])=>{const n=Math.max(1,Math.round(w*sc));
+  if(o.k==='p'){const p=o.w,q=o.q,a=o.a,b=o.b;
+   for(let j=0;j<n;j++){const u=hash(id,j),v=hash(id+.5,j+3);put(q[0][0]+u*(q[1][0]-q[0][0])+v*(q[3][0]-q[0][0]),q[0][1]+u*(q[1][1]-q[0][1])+v*(q[3][1]-q[0][1]),heatAt(p[0][0]+u*a[0]+v*b[0]));}}
+  else{for(let j=0;j<n;j++){const u=(j+hash(id,j)*.7)/n;put(o.p[0]+u*(o.q[0]-o.p[0]),o.p[1]+u*(o.q[1]-o.p[1]),heatAt(o.wa[0]+u*(o.wb[0]-o.wa[0])));}}});
+ Bk.forEach((arr,k)=>{x.fillStyle=BIMC[k];x.globalAlpha=k<2?.7:.95;const z=k>=4?2.8:2;for(let i=0;i<arr.length;i+=2)x.fillRect(arr[i]-z/2,arr[i+1]-z/2,z,z);});x.globalAlpha=1;}
+function bimTags(P,dz,XL,XR){const at=(r,dh)=>P([XL+(XR-XL)*r,0,dz(r)+dh]);
+ for(let k=1;k<mode;k++){const s=at(k/mode,.1);x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(s[0],s[1],10,0,7);x.stroke();txt(x,'nó',s[0]+16,s[1]+26,'600 19px '+SF,'#dfe7ee');}
+ for(let k=1;k<=mode;k++){const r=(2*k-1)/(2*mode),s=at(r,.9);x.strokeStyle='#ff4458';x.lineWidth=2;x.beginPath();x.moveTo(s[0],s[1]);x.lineTo(s[0]+34,s[1]-64);x.lineTo(s[0]+120,s[1]-64);x.stroke();txt(x,k===1?'máx. deslocamento':'máx.',s[0]+40,s[1]-72,'600 19px '+SF,'#ff7d8a');}
+ const W=x.W,H=x.H,gx=W-300,gy=H-48;const gr=x.createLinearGradient(gx,0,gx+220,0);gr.addColorStop(0,BIMC[0]);gr.addColorStop(1,BIMC[7]);x.fillStyle=gr;x.fillRect(gx,gy,220,12);txt(x,'0',gx,gy-8,'500 17px '+SF,'#c9d3dc');txt(x,'máx. |u| do modo',gx+220,gy-8,'500 17px '+SF,'#c9d3dc','right');}
 function frame(t){const W=x.W,H=x.H;x.clearRect(0,0,W,H);const amp=(type==='conc'?.8:1.1)*Math.cos(STILL?0.6:ph);const A=Math.min(W/31,H/12.5);
- let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bcd4e8');g.addColorStop(.55,'#e6eef4');g.addColorStop(1,'#cfe0d2');x.fillStyle=g;x.fillRect(0,0,W,H);
+ let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bcd4e8');g.addColorStop(.55,'#e6eef4');g.addColorStop(1,'#cfe0d2');x.fillStyle=bim?'#05070b':g;x.fillRect(0,0,W,H);
  const prim=[];let mv=false;const P=(p)=>proj(mv?dsp(p):p,A);
- const poly=(pts,fill,stroke)=>{const q=pts.map(P);prim.push({k:'p',q,fill,stroke,z:q.reduce((s,c)=>s+c[2],0)/q.length});};
- const line=(a,b,w,col)=>{const p=P(a),q=P(b);prim.push({k:'l',p,q,w,col,z:(p[2]+q[2])/2});};
+ const poly=(pts,fill,stroke)=>{const q=pts.map(P);prim.push({k:'p',q,fill,stroke,w:pts,z:q.reduce((s,c)=>s+c[2],0)/q.length});};
+ const line=(a,b,w,col)=>{const p=P(a),q=P(b);prim.push({k:'l',p,q,w,col,wa:a,wb:b,z:(p[2]+q[2])/2});};
  const dz=(xr)=>amp*Math.sin(mode*Math.PI*xr);const XL=-10,XR=10,Wd=2.2;const ky=mode>=2?amp*2.4:0,kt=mode>=2?amp*.3:0;
  const dsp=p=>{const r=(p[0]-XL)/(XR-XL);if(r<=0||r>=1)return p;const s=Math.sin(mode*Math.PI*r),zc=dz(r),th=kt*s,c=Math.cos(th),sn=Math.sin(th),zz=p[2]-zc;return[p[0],p[1]*c-zz*sn+ky*s,zc+p[1]*sn+zz*c]};
  // terreno e rio
@@ -1391,16 +1420,17 @@ function frame(t){const W=x.W,H=x.H;x.clearRect(0,0,W,H);const amp=(type==='conc
  // sensor
  const xs0=+$('r_sl').value/100,as=dz(xs0),sp=[XL+(XR-XL)*xs0,0,as+(type==='conc'?.02:.2)],s0=P(sp);
  prim.sort((u,v)=>v.z-u.z);
- prim.forEach(o=>{if(o.k==='p'){x.fillStyle=o.fill;x.beginPath();o.q.forEach((c,i)=>i?x.lineTo(c[0],c[1]):x.moveTo(c[0],c[1]));x.closePath();x.fill();x.strokeStyle='rgba(20,30,40,.18)';x.lineWidth=1;x.stroke();}
+ if(bim){bimPts(prim,amp,XL,XR);bimTags(P,dz,XL,XR);}else prim.forEach(o=>{if(o.k==='p'){x.fillStyle=o.fill;x.beginPath();o.q.forEach((c,i)=>i?x.lineTo(c[0],c[1]):x.moveTo(c[0],c[1]));x.closePath();x.fill();x.strokeStyle='rgba(20,30,40,.18)';x.lineWidth=1;x.stroke();}
   else if(o.k==='l'){x.strokeStyle=o.col;x.lineWidth=o.w;x.lineCap='round';x.beginPath();x.moveTo(o.p[0],o.p[1]);x.lineTo(o.q[0],o.q[1]);x.stroke();x.lineCap='butt';}
   else{x.fillStyle=o.col;x.beginPath();x.arc(o.p[0],o.p[1],o.r,0,7);x.fill();}});
  x.fillStyle='#0f8fa3';x.beginPath();x.arc(s0[0],s0[1],10,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();
  const pr=(performance.now()/900)%1;x.strokeStyle='#14a3b8';x.lineWidth=2;x.globalAlpha=1-pr;x.beginPath();x.arc(s0[0],s0[1],12+pr*28,0,7);x.stroke();x.globalAlpha=1;
- txt(x,'acelerômetro',s0[0]+18,s0[1]-14,'700 20px '+SF,'#0b6f80');
+ txt(x,'acelerômetro',s0[0]+18,s0[1]-14,'700 20px '+SF,bim?'#ff7d8a':'#0b6f80');
  txt(x,(type==='conc'?'PONTE DE CONCRETO':'PONTE FERROVIÁRIA DE AÇO')+' · MODO '+mode+(mode===1?' · flexão vertical':' · f'+mode+' = '+(mode*mode)+' f1 (didático) · vertical + transversal acoplados'),24,36,'700 21px '+SF,RS);
- x.fillStyle='rgba(255,255,255,.85)';x.fillRect(14,H-42,610,30);txt(x,'deformação exagerada · arraste para girar · clique para girar sozinha',24,H-20,'500 18px '+SF,MU);}
+ x.fillStyle=bim?'rgba(0,0,0,.7)':'rgba(255,255,255,.85)';x.fillRect(14,H-42,610,30);txt(x,'deformação exagerada · arraste para girar · clique para girar sozinha',24,H-20,'500 18px '+SF,bim?'#c9d3dc':MU);}
 function info(){const xs=+$('r_sl').value/100,a=Math.abs(Math.sin(mode*Math.PI*xs));$('r_xp').textContent=Math.round(xs*100)+' %';$('r_nn').textContent=(mode-1)===0?'nenhum':String(mode-1);$('r_amp').textContent=(a*100).toFixed(0)+' %';
  $('r_msg').textContent=a<.05?'O sensor está num nó deste modo: ele não vê esse modo. Por isso se usam vários sensores e referências fora dos nós.':'O sensor lê '+(a*100).toFixed(0)+' % da amplitude máxima do modo '+mode+'. Leve-o a um nó (ex.: meio do vão no modo 2) e veja a leitura cair.'+(mode>=2?' Do modo 2 em diante, o vão também balança de lado e gira (torção): veja na vista frontal.':'');}
+{const bb=$('r_bim');if(bb){bb.classList.toggle('on',bim);bb.addEventListener('click',()=>{bim=!bim;bb.classList.toggle('on',bim);});}}
 document.querySelectorAll('[data-rt]').forEach(b=>b.addEventListener('click',()=>{type=b.dataset.rt;document.querySelectorAll('[data-rt]').forEach(o=>o.classList.toggle('on',o===b));}));
 document.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{mode=+b.dataset.rm;document.querySelectorAll('[data-rm]').forEach(o=>o.classList.toggle('on',o===b));}));
 const V={lat:[0,0.0],per:[-0.9,0.42],fro:[Math.PI/2,0.05]};
@@ -1777,6 +1807,44 @@ function draw(){const dm=+sd.value;$('t_vd').textContent='−'+fm(dm,1)+' %';x.c
  if(cl){x.strokeStyle=BL;x.lineWidth=3;[[0,40],[40,60]].forEach(r=>{const m=mean(r[0],r[1]);x.beginPath();x.moveTo(X(r[0]),Y(m));x.lineTo(X(r[1]),Y(m));x.stroke()})}
  const st=$('t_st'),vis=cl&&dm>=.8;st.innerHTML=(!o1&&!o2)?'Sem tratamento, a série oscila vários por cento e o degrau de '+fm(dm,1)+' % no dia 40 fica escondido.':(vis?'<b>Dano visível:</b> sem a parcela de temperatura e sem as passagens, o degrau no dia 40 destaca-se da dispersão. A escolha de cada etapa foi do analista.':(cl?'Com os dois tratamentos o resíduo é limpo, mas o dano de '+fm(dm,1)+' % é pequeno demais para se separar da dispersão.':(o1?'Passagens excluídas: ainda falta remover a parcela explicada pela temperatura.':'Temperatura compensada: ainda restam os pontos com trem sobre a ponte, que baixam a frequência.')))}
 REG.sT={tick(){draw()}};}
+
+/* ===== s1: capa BIM (ponte em nuvem de pontos) ===== */
+{const cv=$('bim1');if(cv){const W=1920,H=1080;cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ let sd=7;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296};
+ const P=[];const add=(a,b,c,t)=>P.push(a,b,c,t);   // t: 0 aço/trilho, 1 concreto, 2 terreno
+ const Wd=2.2,M=10;
+ for(let a=-10;a<=10;a+=.22)for(let b=-Wd;b<=Wd;b+=.22)add(a,b,0,1);
+ [-.72,.72].forEach(yy=>{for(let a=-24;a<=24;a+=.06)add(a,yy,.18,0)});
+ for(const sg of[-1,1]){for(let i=0;i<1100;i++)add(sg*(11.4+rnd()*11),(rnd()*2-1)*Wd,-.1+rnd()*.06,1);
+  for(let i=0;i<700;i++){const u=rnd();add(sg*(11.4+rnd()*11),(rnd()<.5?-1:1)*(Wd+u*2.4),-.1-u*6.5,2)}
+  const ex=sg*10;for(let i=0;i<1300;i++){const f=rnd()*3,u=rnd(),v=rnd();let px,py,pz;pz=-6.5+v*5.6;
+   if(f<1){px=ex-1.4+u*2.8;py=-2.8}else if(f<2){px=ex-1.4+u*2.8;py=2.8}else{px=ex+(rnd()<.5?-1.4:1.4);py=-2.8+u*5.6}add(px,py,pz,1)}}
+ for(const yy of[-Wd,Wd]){for(let a=-10;a<=10;a+=.05)add(a,yy,-2.25,0);for(let a=-9;a<=9;a+=.05)add(a,yy,-.35,0);
+  for(let i=0;i<M;i++){const x0=-10+2*i,xm=x0+1,x1=x0+2;for(let u=0;u<1;u+=.03){add(x0+(xm-x0)*u,yy,-2.25+1.9*u,0);add(xm+(x1-xm)*u,yy,-.35-1.9*u,0)}}}
+ for(let i=0;i<=M;i++)for(let b=-Wd;b<=Wd;b+=.08)add(-10+2*i,b,-2.25,0);
+ for(let i=0;i<2200;i++){const px=(rnd()*2-1)*34,py=(rnd()*2-1)*17;if(Math.abs(px)<11&&Math.abs(py)<3.4)continue;add(px,py,-6.6+rnd()*.5+Math.max(0,Math.abs(px)-24)*.15,2)}
+ const N=P.length/4;
+ const SENS=[[-5,'a1'],[0,'a2'],[5,'a3']];
+ const CX=1380,CY=790,A=46;let last=null,t=0;const FQ=[4.007,11.227,16.223],AM=[.42,.14,.07];
+ function dz(a,t){if(a<=-10||a>=10)return 0;const r=(a+10)/20;let d=0;for(let k=0;k<3;k++)d+=AM[k]*Math.sin((k+1)*Math.PI*r)*Math.cos(2*Math.PI*FQ[k]*.1*t);return d}
+ function proj(px,py,pz,yaw,pit){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pit),sp=Math.sin(pit);const X=px*cy-py*sy,Y=px*sy+py*cy;const up=pz*cp+Y*sp,dp=Y*cp-pz*sp,k=1/(1+dp/70);return[CX+X*k*A,CY-up*k*A,dp]}
+ function draw(){const yaw=-.3+(STILL?0:.1*Math.sin(t*.22)),pit=.36,sx=STILL?2.5:(-15+34*((t*.075)%1)),tv=STILL?.9:t;
+  x.clearRect(0,0,W,H);const B=[[],[],[],[],[],[]],G=[];
+  for(let i=0;i<N;i++){const a=P[4*i],b=P[4*i+1],c=P[4*i+2],ty=P[4*i+3];const q=proj(a,b,c+(ty<2?dz(a,tv):0),yaw,pit);
+   const d=sx-a;let h=0;if(ty<2){if(Math.abs(d)<.3)h=1;else if(d>0&&d<5)h=Math.exp(-d/1.7)*.9}
+   if(ty===2){G.push(q[0],q[1],h)}else{B[Math.min(5,Math.floor(h*6))].push(q[0],q[1])}}
+  x.fillStyle='#cfd9e3';x.globalAlpha=.3;for(let i=0;i<G.length;i+=3){const g=G[i+2];x.fillStyle=g>.15?'#ff5060':'#cfd9e3';x.fillRect(G[i],G[i+1],1.8,1.8)}
+  B.forEach((arr,k)=>{const tt=k/5;x.fillStyle='rgb('+Math.round(236+19*tt)+','+Math.round(242-198*tt)+','+Math.round(248-188*tt)+')';x.globalAlpha=k===0?.82:1;const z=k>=3?3.6:2.4;for(let i=0;i<arr.length;i+=2)x.fillRect(arr[i]-z/2,arr[i+1]-z/2,z,z)});
+  x.globalAlpha=1;
+  // plano de varredura (contorno vermelho)
+  {const c=[[-Wd-.4,-2.6],[Wd+.4,-2.6],[Wd+.4,1.2],[-Wd-.4,1.2]].map(p=>proj(sx,p[0],p[1],yaw,pit));x.strokeStyle='rgba(255,60,75,.5)';x.lineWidth=1.6;x.beginPath();c.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.stroke();}
+  // sensores com chamadas
+  const pulse=STILL?.4:(t*1.1)%1;
+  SENS.forEach(([sx0,nm],k)=>{const s=proj(sx0,0,.3+dz(sx0,tv),yaw,pit);x.strokeStyle='#ff4458';x.lineWidth=2.5;x.beginPath();x.arc(s[0],s[1],9,0,7);x.stroke();x.globalAlpha=1-pulse;x.beginPath();x.arc(s[0],s[1],11+pulse*26,0,7);x.stroke();x.globalAlpha=1;
+   x.beginPath();x.moveTo(s[0],s[1]-12);x.lineTo(s[0],s[1]-58);x.stroke();x.textAlign='center';x.font='700 23px '+SF;x.fillStyle='#ff7d8a';x.fillText(nm+' · acelerômetro',s[0],s[1]-88);x.font='500 18px '+SF;x.fillStyle='#aab6c2';x.fillText(['quarto do vão','meio do vão','quarto do vão'][k],s[0],s[1]-65);});
+  
+ }
+ REG.s1={tick(ts){if(last===null)last=ts;const dt=Math.min(.1,ts-last);last=ts;if(!STILL)t+=dt;draw()}};}}
 
 /* ===== LUPA: teoria com fonte e página ===== */
 (function(){
