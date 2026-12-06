@@ -926,7 +926,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&['ArrowLeft','Arro
  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(idx+1)}
  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(idx-1)}
  else if(e.key==='n'||e.key==='N')notes.classList.toggle('show');
- else if(e.key==='f'||e.key==='F')tfs();else if(e.key==='t'||e.key==='T')tclock();
+ else if(e.key==='f'||e.key==='F')tfs();else if(e.key==='t'||e.key==='T')tclock();else if(e.key==='j'||e.key==='J')cjump();
  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);});
 function tfs(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}
 document.getElementById('bn').onclick=()=>{notes.classList.toggle('show');document.getElementById('bn').classList.toggle('on',notes.classList.contains('show'))};document.getElementById('bf').onclick=tfs;document.getElementById('bt').onclick=tclock;
@@ -935,6 +935,8 @@ function tclock(){const b=document.getElementById('bt');if(clk.style.display==='
 const TOTAL=38*60,SB=NOTES.map(n=>{const m=(/^<b>([^<]*)<\/b>/.exec(n)||[])[1]||'',k=/(\d+(?:,\d+)?) min\./.exec(m);return k?parseFloat(k[1].replace(',','.'))*60:null;});
 let lastI=-1,sT0=0;
 const f2=v=>String(v).padStart(2,'0');
+let jst=0;function cjump(){if(clk.style.display!=='block')tclock();jst=(jst+1)%5;const n=Date.now();sT0=n;
+ if(jst===0){t0=n;}else if(jst===1){t0=n-(TOTAL-295)*1000;}else if(jst===2){t0=n-(TOTAL+5)*1000;}else if(jst===3){t0=n-60*1000;sT0=n-3600*1000;}else{t0=n-(TOTAL-1500)*1000;}}
 setInterval(()=>{if(!(t0&&clk.style.display==='block'))return;const now=Date.now(),s=Math.floor((now-t0)/1000);
  if(idx!==lastI){lastI=idx;sT0=now;}
  const rem=TOTAL-s,a=Math.abs(rem),b=SB[idx],sOver=b!=null&&(now-sT0)/1000>b;
