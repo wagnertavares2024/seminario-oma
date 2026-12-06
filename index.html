@@ -1835,16 +1835,26 @@ REG.sL={enter(){t=0},tick(ts){if(last===null)last=ts;const dt=Math.min(.1,ts-las
 let sd0=11;const rnd=()=>{sd0=(sd0*16807)%2147483647;return sd0/2147483647-.5};
 const N=240,D=[];for(let i=0;i<N;i++){const d=i/4,T=7*Math.sin(2*Math.PI*d/22+.6)+3*Math.sin(2*Math.PI*d)+1.2*rnd();const tr=rnd()>.18;D.push({d,T,tr,n:.18*rnd()*2,m:tr?(-1.5-2.6*(rnd()+.5)):0})}
 const TC=-.2;
+let selR=-1;const MSG=['<b>Harmônicas:</b> são tratadas no espectro, antes desta série. Identifique o pico imposto e tire-o antes de acompanhar f no tempo; aqui elas não aparecem como degrau.','<b>Massa do trem:</b> os pontos vermelhos são as passagens, que baixam f sem dano. Excluí-las limpa a série.','<b>Temperatura e vento:</b> a linha laranja é a parcela explicada pela temperatura. Compensá-la tira a oscilação sazonal.','<b>Condições de contorno:</b> o degrau que sobra após tratar o ambiente pode ser dano ou mudança de apoio. Confira com o modelo atualizado.','<b>Parâmetros do algoritmo:</b> com dano pequeno, a escolha de ordem e blocos decide se o degrau é visível. Documente a escolha.','<b>Sincronização e registro:</b> a faixa rosa é um registro curto demais; a média fica instável e o amortecimento incerto.'];
+const SETS=[[0,0,1.5],[0,0,1.5],[0,0,1.5],[1,1,1.5],[1,1,.6],[1,1,1.5]];
+const rowsEl=[...document.querySelectorAll('#t_tab tr')].slice(1);
+rowsEl.forEach((r,i)=>{r.style.cursor='pointer';r.style.transition='background .2s';r.title='Clique para ver no gráfico';r.addEventListener('click',()=>{selR=selR===i?-1:i;rowsEl.forEach((q,j)=>q.style.background=j===selR?'rgba(207,73,105,.10)':'');
+ if(selR<0){o1=o2=false;sd.value=1.5}else if(selR===1){o1=false;o2=false;sd.value=1.5}else if(selR===2){o1=false;o2=true;sd.value=1.5}else{o1=SETS[i][0]===1;o2=SETS[i][1]===1;sd.value=SETS[i][2];if(i===0){o1=false;o2=false}}
+ b1.classList.toggle('p',o1);b2.classList.toggle('p',o2)})});
 b1.onclick=()=>{o1=!o1;b1.classList.toggle('p',o1)};b2.onclick=()=>{o2=!o2;b2.classList.toggle('p',o2)};
 function draw(){const dm=+sd.value;$('t_vd').textContent='−'+fm(dm,1)+' %';x.clearRect(0,0,W,H);const L=52,Rm=14,T0=14,B=38,Wp=W-L-Rm,Hp=H-T0-B;const X=d=>L+d/60*Wp,Y=v=>T0+Hp*(1-(v+5)/9);
  x.fillStyle=MU;x.font='500 15px '+SF;x.textAlign='right';[-4,-2,0,2].forEach(v=>{x.fillText(v,L-8,Y(v)+5);x.strokeStyle=LN;x.lineWidth=1;x.beginPath();x.moveTo(L,Y(v));x.lineTo(L+Wp,Y(v));x.stroke()});
  x.textAlign='center';[0,10,20,30,40,50,60].forEach(d=>x.fillText(d,X(d),T0+Hp+20));txt(x,'dias',L+Wp/2,T0+Hp+36,'600 15px '+SF,MU,'center');txt(x,'Δf/f₀ (%)',4,T0+8,'600 14px '+SF,MU,'left');
  x.setLineDash([5,5]);x.strokeStyle=RS;x.lineWidth=1.5;x.beginPath();x.moveTo(X(40),T0);x.lineTo(X(40),T0+Hp);x.stroke();x.setLineDash([]);txt(x,'dano',X(40)+6,T0+14,'700 14px '+SF,RS,'left');
  const pts=[];D.forEach(p=>{let v=TC*p.T+p.n+(p.d>=40?-dm:0)+p.m;if(o2)v-=TC*p.T*.95;if(o1&&p.m<0)return;pts.push([p.d,v])});
+ if(selR===5){x.fillStyle='rgba(207,73,105,.10)';x.fillRect(X(0),T0,X(8)-X(0),Hp);txt(x,'registro curto',X(0)+6,T0+Hp-8,'700 14px '+SF,RS,'left')}
+ if(selR===2){x.strokeStyle='#e0892b';x.lineWidth=3;x.beginPath();D.forEach((p,i)=>{const px=X(p.d),py=Y(TC*7*Math.sin(2*Math.PI*p.d/22+.6));i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+ if(selR===1&&!o1){x.fillStyle=RS;D.forEach(p=>{if(p.m<0){x.beginPath();x.arc(X(p.d),Y(Math.max(-4.9,Math.min(3.9,TC*p.T+p.n+(p.d>=40?-dm:0)+p.m))),4.4,0,7);x.fill()}})}
  x.fillStyle=NV;pts.forEach(q=>{x.globalAlpha=.8;x.beginPath();x.arc(X(q[0]),Y(Math.max(-4.9,Math.min(3.9,q[1]))),2.8,0,7);x.fill()});x.globalAlpha=1;
  const cl=pts.length&&o1&&o2;const mean=(a,b)=>{const s=pts.filter(q=>q[0]>=a&&q[0]<b);return s.length?s.reduce((u,q)=>u+q[1],0)/s.length:0};
  if(cl){x.strokeStyle=BL;x.lineWidth=3;[[0,40],[40,60]].forEach(r=>{const m=mean(r[0],r[1]);x.beginPath();x.moveTo(X(r[0]),Y(m));x.lineTo(X(r[1]),Y(m));x.stroke()})}
- const st=$('t_st'),vis=cl&&dm>=.8;st.innerHTML=(!o1&&!o2)?'Sem tratamento, a série oscila vários por cento e o degrau de '+fm(dm,1)+' % no dia 40 fica escondido.':(vis?'<b>Dano visível:</b> sem a parcela de temperatura e sem as passagens, o degrau no dia 40 destaca-se da dispersão. A escolha de cada etapa foi do analista.':(cl?'Com os dois tratamentos o resíduo é limpo, mas o dano de '+fm(dm,1)+' % é pequeno demais para se separar da dispersão.':(o1?'Passagens excluídas: ainda falta remover a parcela explicada pela temperatura.':'Temperatura compensada: ainda restam os pontos com trem sobre a ponte, que baixam a frequência.')))}
+ const st=$('t_st'),vis=cl&&dm>=.8;st.innerHTML=(selR>=0?MSG[selR]+'<br>':'')+((!o1&&!o2)?'Sem tratamento, a série oscila vários por cento e o degrau de '+fm(dm,1)+' % no dia 40 fica escondido.':(vis?'<b>Dano visível:</b> sem a parcela de temperatura e sem as passagens, o degrau no dia 40 destaca-se da dispersão. A escolha de cada etapa foi do analista.':(cl?'Com os dois tratamentos o resíduo é limpo, mas o dano de '+fm(dm,1)+' % é pequeno demais para se separar da dispersão.':(o1?'Passagens excluídas: ainda falta remover a parcela explicada pela temperatura.':'Temperatura compensada: ainda restam os pontos com trem sobre a ponte, que baixam a frequência.'))))}
+const hT=document.createElement('div');hT.textContent='Clique em um limite da tabela para ver no gráfico';hT.style.cssText='position:absolute;left:96px;top:398px;font:600 18px var(--sans);color:#cf4969';const sx=document.getElementById('sT');if(sx)sx.appendChild(hT);
 REG.sT={tick(){draw()}};}
 
 /* ===== s1: capa BIM (ponte em nuvem de pontos) ===== */
