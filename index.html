@@ -426,6 +426,8 @@ button.b.on{background:var(--rose);border-color:var(--rose);color:#fff}
 
 #sG .node.top,#sG .node.dom{cursor:pointer}#sG .node.top.sel{background:var(--rose)}#sG .node.dom.sel{background:var(--rose);color:#fff;border-color:var(--rose)}#sG .node.dom:hover,#sG .node.top:hover{transform:scale(1.03)}#sG #g_p{font-size:27px;line-height:1.45}#sG #g_s{font-size:21px;margin-top:18px}
 
+#f2_nb{bottom:14px;padding:16px 26px;font-size:21px}#f2_nb .ng{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}#f2_nb .nq{line-height:1.35;padding:8px 12px;border-radius:10px;opacity:.88}#f2_nb .nq.cur{background:rgba(255,255,255,.12);opacity:1}#f2_nb .nq b{display:block;font:700 21px var(--sans);color:#f4a3b5;margin-bottom:2px}
+
 /* ---------- CHROME ---------- */
 #prog{position:fixed;left:0;top:0;height:4px;background:var(--rose);width:0;z-index:20;transition:width .4s}
 #notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:rgba(7,26,43,.96);color:#e8f0f8;font:400 18px/1.55 var(--sans);padding:18px 40px 22px;z-index:30;transform:translateY(100%);transition:transform .35s;border-top:3px solid var(--rose)}
@@ -1650,7 +1652,7 @@ REG.sG={enter(){t=0},tick(ts){if(last===null)last=ts;const dt=Math.min(.1,ts-las
 {const x=mk('f2_cv',1734,580),W=1734,H=580;const F=SIM.f,S1=SIM.s1,S2=SIM.s2,S3=SIM.s3,FT=SIM.ftrue,PH=SIM.phi,PF=SIM.phi_fdd;
 const NOTE=['Cada sensor registra uma resposta. A matriz de densidades espectrais G_yy(ω) reúne os autoespectros (diagonal) e os espectros cruzados. As curvas já mostram picos, mas não dizem quantos modos há em cada pico.','Em cada frequência, a SVD de G_yy(ω) separa os valores singulares σ₁ ≥ σ₂ ≥ σ₃. Longe dos modos, os três são parecidos; perto de um modo, σ₁ se destaca porque um só modo domina a resposta.','Traçando σ₁ em todas as frequências, cada pico marca uma frequência natural. Nesta simulação: 4,0; 11,2 e 16,2 Hz.','No pico, o primeiro vetor singular estima a forma modal: um valor por sensor. A linha tracejada é a forma teórica do sistema simulado, e o MAC mede a concordância (1 = idênticas). A FDD simples não estima amortecimento.'];
 const TT=['1 · Espectros','2 · SVD por frequência','3 · Picos de σ₁','4 · Forma modal'];
-let st=0,tl=0,play=true,showN=false,last=null,t=0;const nb=document.createElement('div');nb.id='f2_nb';$('f2_cv').parentNode.appendChild(nb);const upN=()=>{nb.innerHTML='<small>NOTA DIDÁTICA · '+(st+1)+' de 4</small>'+NOTE[st]+'<em>clique no botão ou aqui para fechar</em>';nb.classList.toggle('show',showN)};nb.onclick=()=>{showN=false;$('f2_note').classList.remove('p');upN()};const DUR=4.5;
+let st=0,tl=0,play=true,showN=false,last=null,t=0;const nb=document.createElement('div');nb.id='f2_nb';$('f2_cv').parentNode.appendChild(nb);const upN=()=>{nb.innerHTML='<small>NOTAS DIDÁTICAS · OS 4 PASSOS</small><div class="ng">'+NOTE.map((n,i)=>'<div class="nq'+(i===st?' cur':'')+'"><b>'+(i+1)+' · '+TT[i].slice(4)+'</b>'+n+'</div>').join('')+'</div><em>clique no botão ou aqui para fechar</em>';nb.classList.toggle('show',showN)};nb.onclick=()=>{showN=false;$('f2_note').classList.remove('p');upN()};const DUR=4.5;
 const setS=(s,hold)=>{st=s;tl=0;document.querySelectorAll('#f2_b [data-s]').forEach(b=>b.classList.toggle('p',+b.dataset.s===s));upN();if(hold){play=false;$('f2_play').textContent='Reproduzir'}};
 document.querySelectorAll('#f2_b [data-s]').forEach(b=>b.onclick=()=>setS(+b.dataset.s,true));
 $('f2_play').onclick=()=>{play=!play;$('f2_play').textContent=play?'Pausar':'Reproduzir'};
@@ -1689,7 +1691,7 @@ function draw(){x.clearRect(0,0,W,H);const p=Math.min(1,tl/DUR),fc=p*25;
   txt(x,'modo '+(k+1)+' · '+fm(FT[k],2)+' Hz · MAC = '+fm(mac(a,b2),3),x0+w/2,y0+20,'700 18px '+SF,RS,'center');txt(x,'cheio: FDD · tracejado: teórico',x0,y0+h+44,'500 15px '+SF,MU);}
  // barra de progresso
  x.fillStyle='#e4e9ef';x.fillRect(0,H-26,W,8);x.fillStyle=RS;x.fillRect(0,H-26,W*((st+p)/4),8);}
-REG.sF2={enter(){setS(0,false);play=true;$('f2_play').textContent='Pausar';last=null},tick(ts){if(last===null)last=ts;const dt=Math.min(.1,ts-last);last=ts;if(!STILL){t+=dt;if(play){tl+=dt;if(tl>DUR){setS((st+1)%4,false)}}else tl=Math.min(tl+dt,DUR)}else{const q=+(new URLSearchParams(location.search).get('f2')||0);if(st!==q)setS(q,true);tl=DUR*.7}draw()}};}
+REG.sF2={enter(){setS(0,false);play=false;$('f2_play').textContent='Reproduzir';last=null},tick(ts){if(last===null)last=ts;const dt=Math.min(.1,ts-last);last=ts;if(!STILL){t+=dt;if(play){tl+=dt;if(tl>DUR){setS((st+1)%4,false)}}else tl=Math.min(tl+dt,DUR)}else{const q=+(new URLSearchParams(location.search).get('f2')||0);if(st!==q)setS(q,true);tl=DUR*.7}draw()}};}
 
 /* ===== sL: instrumentação sobre foto, vão isostático ===== */
 {const x=mk('l_cv',1180,560),W=1180,H=560,im=$('l_img');let t=0,last=null;
