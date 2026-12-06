@@ -1311,6 +1311,15 @@ function draw(){const q=k(),fh=+sh.value,L=60,Rm=20,T=30,B=48,Wp=W-L-Rm,Hp=H-T-B
  const keq=q.r*q.r,perda=(1-keq)*100,near=Math.abs(fh-fm0)<.45;
  const parts='Massa '+fm((Math.sqrt(1/(1+q.m))-1)*100,1)+' %, temperatura '+fm((Math.sqrt(q.kt)-1)*100,1)+' %, apoios '+fm((Math.sqrt(q.ka)-1)*100,1)+' %. ';
  $('s_t').innerHTML=parts+(Math.abs(perda)<.5?'Sem alteração relevante em f.':'Lida como sistema invariante, a mudança equivale a <b>'+(perda>0?'perda':'ganho')+' de rigidez de '+fm(Math.abs(perda),1)+' %</b>, sem nenhum dano.')+(near?' <b style="color:var(--rs,#cf4969)">A harmônica está sobre o modo e pode ser tomada por ele.</b>':'');}
+{const cards=[...document.querySelectorAll('#sS .card')].slice(0,4);
+ const SC=[{m:0,t:0,a:1,h:5},{m:25,t:0,a:1,h:7.5},{m:0,t:25,a:1,h:7.5},{m:0,t:0,a:.6,h:7.5}];
+ const NEU={m:0,t:0,a:1,h:7.5};let sel=-1,raf=0;
+ const tw=(g)=>{cancelAnimationFrame(raf);const from=[+sm.value,+st.value,+sa.value,+sh.value],to=[g.m,g.t,g.a,g.h],t0=performance.now();
+  const step=n=>{const u=Math.min(1,(n-t0)/700),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;[sm,st,sa,sh].forEach((el,i)=>el.value=from[i]+(to[i]-from[i])*e);if(u<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+ cards.forEach((c,i)=>{c.style.cursor='pointer';c.style.transition='box-shadow .2s,border-color .2s';c.title='Clique para ver este efeito no gráfico';
+  c.addEventListener('click',()=>{sel=sel===i?-1:i;cards.forEach((d,j)=>{d.style.borderColor=j===sel?'#cf4969':'';d.style.boxShadow=j===sel?'0 0 0 3px rgba(207,73,105,.28),0 14px 40px rgba(15,47,77,.1)':''});tw(sel<0?NEU:SC[i])})});
+ const hint=document.createElement('div');hint.textContent='Clique em um quadro para ver o efeito no gráfico';hint.style.cssText='position:absolute;left:96px;top:231px;font:600 19px var(--sans);color:#cf4969';
+ const sec=document.getElementById('sS');if(sec)sec.appendChild(hint);}
 REG.sS={tick(){draw()}};}
 
 /* ===== sU: tendências ===== */
