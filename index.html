@@ -1774,8 +1774,7 @@ function draw(){x.clearRect(0,0,W,H);const p=Math.min(1,tl/DUR),fc=p*25;
   for(let i=0;i<3;i++){const yy=y0+h-84-i*86,cx=x0+w/2;const dx=a[i]*A*ph,dt=b2[i]*A*ph;x.strokeStyle='rgba(15,47,77,.35)';x.setLineDash([6,5]);x.lineWidth=2;x.strokeRect(cx+dt-60,yy-16,120,32);x.setLineDash([]);x.fillStyle=GC[i];x.fillRect(cx+dx-58,yy-14,116,28);txt(x,'sensor '+(i+1),cx+dx,yy+6,'600 15px '+SF,'#fff','center');}
   txt(x,'modo '+(k+1)+' · '+fm(FT[k],2)+' Hz · MAC = '+fm(mac(a,b2),3),x0+w/2,y0+20,'700 18px '+SF,RS,'center');txt(x,'cheio: FDD · tracejado: teórico',x0,y0+h+44,'500 15px '+SF,MU);}
  // barra de progresso
- x.fillStyle='#e4e9ef';x.fillRect(0,H-26,W,8);x.fillStyle=RS;x.fillRect(0,H-26,W*((st+p)/4),8);
- txt(x,'clique em um número para parar no passo · Nota didática explica cada etapa',W/2,H-34,'500 16px '+SF,MU,'center')}
+ x.fillStyle='#e4e9ef';x.fillRect(0,H-26,W,8);x.fillStyle=RS;x.fillRect(0,H-26,W*((st+p)/4),8);}
 REG.sF2={enter(){setS(0,false);play=true;$('f2_play').textContent='Pausar';last=null},tick(ts){if(last===null)last=ts;const dt=Math.min(.1,ts-last);last=ts;if(!STILL){t+=dt;if(play){tl+=dt;if(tl>DUR){setS((st+1)%4,false)}}else tl=Math.min(tl+dt,DUR)}else{const q=+(new URLSearchParams(location.search).get('f2')||0);if(st!==q)setS(q,true);tl=DUR*.7}draw()}};}
 
 /* ===== sL: instrumentação sobre foto, vão isostático ===== */
