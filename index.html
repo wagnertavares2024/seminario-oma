@@ -1115,11 +1115,15 @@ $('d_sw').onclick=()=>{swp=!swp;if(swp&&!on)$('d_h').click();$('d_sw').classList
 $('d_h').onclick=()=>{on=!on;if(!on){swp=false;$('d_sw').classList.remove('p');$('d_sw').textContent='Variar a rotação'}$('d_h').textContent=on?'Desligar equipamento':'Ligar equipamento rotativo';$('d_h').classList.toggle('p',!on)};
 function draw(t){x.clearRect(0,0,W,H);const fh=+hf.value;$('d_vf').textContent=fm(fh,1)+' Hz';
  txt(x,'FORÇA p(t) DESCONHECIDA',40,40,'600 19px '+SF,RS);
- x.strokeStyle=ST;x.lineWidth=1.4;x.beginPath();const o=Math.floor(t*60)%300;for(let i=0;i<520;i++){const px=40+i,py=130+nz[(i+o)%700]*46;i?x.lineTo(px,py):x.moveTo(px,py);}x.stroke();
- txt(x,'no tempo: irregular',40,206,'500 18px '+SF,MU);
+ const o=Math.floor(t*60)%300,ph=t*(STILL?0:6);
+ x.strokeStyle=on?'#9db4cf':ST;x.lineWidth=1.4;x.beginPath();for(let i=0;i<520;i++){const px=40+i,py=130+nz[(i+o)%700]*(on?30:46)+(on?Math.sin(2*Math.PI*fh*i/650-ph)*30:0);i?x.lineTo(px,py):x.moveTo(px,py);}x.stroke();
+ if(on){x.strokeStyle=RS;x.lineWidth=2.6;x.beginPath();for(let i=0;i<=520;i+=2){const py=130+Math.sin(2*Math.PI*fh*i/650-ph)*30;i?x.lineTo(40+i,py):x.moveTo(40+i,py);}x.stroke();}
+ txt(x,on?'no tempo: ruído + senoide da máquina (vermelho)':'no tempo: irregular',40,206,'500 18px '+SF,on?RS:MU);
  x.strokeStyle=LN;x.beginPath();x.moveTo(40,360);x.lineTo(560,360);x.moveTo(40,240);x.lineTo(40,360);x.stroke();
  x.strokeStyle=BL;x.lineWidth=3;x.beginPath();for(let i=0;i<=520;i+=4){const py=292+Math.sin(i*.9+t*5)*2.2;i?x.lineTo(40+i,py):x.moveTo(40+i,py);}x.stroke();
- txt(x,'em frequência: Gpp aproximadamente constante',40,384,'500 18px '+SF,MU);
+ if(on){const sx=40+fh/25*520;x.strokeStyle=RS;x.lineWidth=5;x.beginPath();x.moveTo(sx,292);x.lineTo(sx,246);x.stroke();x.fillStyle=RS;x.beginPath();x.moveTo(sx,236);x.lineTo(sx-7,250);x.lineTo(sx+7,250);x.fill();txt(x,fm(fh,1)+' Hz',sx+(fh>20?-14:14),248,'700 18px '+SF,RS,fh>20?'right':'left');}
+ x.fillStyle=MU;x.font='500 15px '+SF;x.textAlign='center';[0,5,10,15,20,25].forEach(f=>x.fillText(f+'',40+f/25*520,376));
+ txt(x,on?'em frequência: plano + pico da máquina (hipótese violada)':'em frequência: Gpp aproximadamente constante (Hz)',40,396,'500 18px '+SF,on?RS:MU);
  x.fillStyle=NV;x.beginPath();x.roundRect(620,150,170,110,14);x.fill();txt(x,'Estrutura',705,196,'600 26px '+SF,'#fff','center');txt(x,'H(ω)',705,232,'italic 500 28px '+SR,'#fff','center');
  x.strokeStyle=NV;x.lineWidth=3;x.beginPath();x.moveTo(570,205);x.lineTo(612,205);x.moveTo(790,205);x.lineTo(832,205);x.stroke();x.fillStyle=NV;[[612,205,-1],[832,205,-1]].forEach(a=>{x.beginPath();x.moveTo(a[0]+10,a[1]);x.lineTo(a[0],a[1]-8);x.lineTo(a[0],a[1]+8);x.fill()});
  const L=880,Rm=44,T=62,B=60,Wp=W-L-Rm,Hp=H-T-B;x.save();
@@ -1131,10 +1135,10 @@ function draw(t){x.clearRect(0,0,W,H);const fh=+hf.value;$('d_vf').textContent=f
  const H0=Math.pow(10,mx-.35);const val=f=>{let v=Math.pow(10,S1[F.indexOf(f)]);return v};
  x.strokeStyle=BL;x.lineWidth=2.8;x.beginPath();F.forEach((f,i)=>{let v=Math.pow(10,S1[i]);if(on)v+=H0*Math.exp(-Math.pow((f-fh)/.09,2)/2);const py=Y(Math.log10(v));i?x.lineTo(X(f),py):x.moveTo(X(f),py);});x.stroke();
  SIM.ftrue.forEach((f,k)=>{const i=F.reduce((b,v,j)=>Math.abs(v-f)<Math.abs(F[b]-f)?j:b,0);const py=Y(S1[i])-14;x.fillStyle=NV;x.beginPath();x.moveTo(X(f),py);x.lineTo(X(f)-8,py-14);x.lineTo(X(f)+8,py-14);x.fill();txt(x,fm(f,3)+' Hz',X(f)+(k==2?-4:0),py-22,'600 18px '+SF,NV,'center');});
- if(on){const i=F.reduce((b,v,j)=>Math.abs(v-fh)<Math.abs(F[b]-fh)?j:b,0);const v=Math.pow(10,S1[i])+H0;const py=Y(Math.log10(v))-14;x.fillStyle=RS;x.beginPath();x.moveTo(X(fh),py);x.lineTo(X(fh)-8,py-14);x.lineTo(X(fh)+8,py-14);x.fill();txt(x,'harmônica: pico não modal',X(fh)+(fh>17?-40:60),py-24,'700 19px '+SF,RS,'center');}
+ if(on){const i=F.reduce((b,v,j)=>Math.abs(v-fh)<Math.abs(F[b]-fh)?j:b,0);const v=Math.pow(10,S1[i])+H0;const py=Y(Math.log10(v))-14;x.fillStyle=RS;x.beginPath();x.moveTo(X(fh),py);x.lineTo(X(fh)-8,py-14);x.lineTo(X(fh)+8,py-14);x.fill();txt(x,'harmônica: pico não modal',X(fh)+(fh>17?-40:60),py-24-(SIM.ftrue.some(f=>Math.abs(f-fh)<4.2)?30:0),'700 19px '+SF,RS,'center');}
  x.restore();
  const near=SIM.ftrue.some(f=>Math.abs(f-fh)<.7);
- $('d_msg').textContent=on?('A harmônica em '+fm(fh,1)+' Hz aparece como pico, mas não é um modo natural. Ela só muda se a rotação mudar; os três picos modais ficam parados.'+(near?' Aqui ela cai quase sobre um modo, e fica difícil distingui-la.':' Sem checar a origem, seria confundida com uma ressonância.')):'Sem fonte em frequência definida, os três picos correspondem aos modos naturais do sistema.';}
+ $('d_msg').textContent=on?('A força agora tem uma senoide em '+fm(fh,1)+' Hz (à esquerda): o espectro deixa de ser plano e a hipótese de ruído branco falha. Na resposta, a harmônica aparece como pico, mas não é um modo natural. Ela só muda se a rotação mudar; os três picos modais ficam parados.'+(near?' Aqui ela cai quase sobre um modo, e fica difícil distingui-la.':' Sem checar a origem, seria confundida com uma ressonância.')):'Sem fonte em frequência definida, os três picos correspondem aos modos naturais do sistema.';}
 REG.sD={tick(ts){if(lt===null)lt=ts;const dt=Math.min(.1,ts-lt);lt=ts;if(swp&&!STILL){let v=+hf.value+dir*dt*2.2;if(v>=22){v=22;dir=-1}if(v<=3){v=3;dir=1}hf.value=v}draw(ts)}};}
 
 /* ===== sG: panorama ===== */
@@ -1887,9 +1891,9 @@ sC:{t:'Ressonância: de onde vem o pico',it:[
  {h:'Observação 02',p:'O amortecimento define a largura do pico: pico estreito, pouco amortecimento. Pela meia potência, a largura na altura 1/√2 do máximo dá ζ. Na OMA o espectro da resposta faz esse papel de mostrar picos, mesmo sem a força medida.',f:f(CH,'Seç. 3.2.6, Eq. 3.2.23','p. 80')},
  {h:'Ponto Chave',p:'Varie o amortecimento: menos amortecimento, pico mais alto e mais estreito. Ligue à OMA: o pico no espectro marca a frequência do modo, e a largura do pico informa o amortecimento (meia potência).',f:f(CH,'Seç. 3.2.6, Eq. 3.2.23','p. 80')}]},
 sD:{t:'Ruído branco e harmônicas',it:[
- {h:'Observação 01',p:'Ruído branco é uma força aleatória que “empurra” todas as frequências por igual, como a chuva sobre um telhado. Assim, os picos da resposta são só da estrutura: marcam os modos. Já uma máquina empurra numa frequência fixa e cria um pico falso: a harmônica.',f:f(BV,'Seç. 6.2 e 1.9','pp. 130–131 e 10–11')},
+ {h:'Observação 01',p:'Ruído branco é uma força aleatória que “empurra” todas as frequências por igual, como a chuva sobre um telhado. Assim, os picos da resposta são só da estrutura: marcam os modos. Já uma máquina empurra numa frequência fixa: ao ligar o equipamento, a força ganha uma senoide no tempo e um pico no seu espectro (painel da esquerda), e a hipótese de ruído branco deixa de valer. Na resposta, isso vira um pico falso: a harmônica.',f:f(BV,'Seç. 6.2 e 1.9','pp. 130–131 e 10–11')},
  {h:'Observação 02',p:'A harmônica não é propriedade da ponte. Sinais de alerta: o pico é muito estreito e fica fixo na frequência da fonte, e a forma associada a ele (ODS) não se parece com a de um modo. Confira isso antes de aceitar um pico como modal.',f:f(BV,'Seç. 1.9','pp. 10–11')},
- {h:'Ponto Chave',p:'Compare o espectro sem e com harmônica e pergunte: “qual pico é modo?”. Resposta: o modo tem forma de modo e não muda de frequência quando a fonte muda; a harmônica acompanha a fonte.',f:null}]},
+ {h:'Ponto Chave',p:'Ligue o equipamento e mostre que muda a força (senoide e pico à esquerda) e a resposta (pico à direita); depois varie a rotação e pergunte: “qual pico é modo?”. Resposta: o modo tem forma de modo e não muda de frequência quando a fonte muda; a harmônica acompanha a fonte.',f:null}]},
 sE:{t:'Hipóteses da OMA',it:[
  {h:'Observação 01',p:'A OMA só dá bons resultados se: a força é aproximadamente ruído branco, a estrutura é linear (dobrar a força dobra a resposta), não muda durante a medição e os sensores enxergam os modos.',f:f(BV,'Seç. 1.8 e 5.1.3','pp. 10 e 87')},
  {h:'Observação 02',p:'Duas hipóteses são as mais frágeis em ponte ferroviária: a invariância (o trem altera a massa) e o ruído branco (máquinas e a passagem dos eixos criam componentes em frequências definidas). Verifique as hipóteses antes de aceitar o resultado.',f:f(BV,'Seç. 1.8 e 5.1.3','pp. 10 e 87')},
